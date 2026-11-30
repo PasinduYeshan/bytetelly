@@ -21,8 +21,8 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Unit tests, lint and release build
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
+      - name: Unit tests, lint, debug and release builds
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug assembleRelease
       - name: Upload test and lint reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -31,7 +31,12 @@ jobs:
           path: |
             android/app/build/reports/
             android/app/build/test-results/
-      - name: Upload release APK (unsigned)
+      - name: Upload debug APK (installable, for testing)
+        uses: actions/upload-artifact@v4
+        with:
+          name: bytetelly-debug
+          path: android/app/build/outputs/apk/debug/*.apk
+      - name: Upload release APK (unsigned, not installable until signed)
         uses: actions/upload-artifact@v4
         with:
           name: bytetelly-release-unsigned

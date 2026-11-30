@@ -33,13 +33,71 @@ What Passive Mode cannot do (Android limits, explained in [docs/monitoring.md](d
   Ethernet, ByteTelly shows live device speed and says per-app history is not exposed.
 - Per-app numbers are delayed and recorded in 2-hour blocks.
 
-## Build
+## Install on Android TV or Google TV
+
+ByteTelly is not on Google Play yet, so you install it from a computer with `adb`. You need Android TV 7.0
+or newer, the [Android platform tools](https://developer.android.com/tools/releases/platform-tools)
+(`adb`) on your computer, and the TV and computer on the same network.
+
+### 1. Get the APK
+
+Either build it:
 
 ```bash
 cd android && ./gradlew assembleDebug
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, install and the Usage Access adb command.
+The APK is `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+Or download the `bytetelly-debug` artifact from the latest successful run on the repository's
+**Actions** tab and unzip it.
+
+### 2. Turn on debugging on the TV
+
+1. Open **Settings → System → About** (on older Android TV: **Settings → Device Preferences → About**).
+2. Select **Android TV OS build** (or **Build**) seven times, until it says you are a developer.
+3. Go back to **System** (or **Device Preferences**) → **Developer options** and turn on **USB debugging**.
+   Some TVs instead call it **Network debugging** or **Wireless debugging**.
+4. Find the TV's IP address under **Settings → Network & Internet →** your network.
+
+### 3. Connect and install
+
+```bash
+adb connect 192.168.1.50:5555
+```
+
+Use your TV's IP address. The first time, the TV asks **Allow USB debugging?**: choose **Always allow
+from this computer**, then run the command again. If your TV uses **Wireless debugging** with a pairing
+code instead, run `adb pair <ip>:<pairing port>` with the code shown on the TV, then `adb connect`
+to the address shown on that screen.
+
+```bash
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+### 4. Open it and allow Usage Access
+
+ByteTelly appears in the TV's app list (on Google TV: **Apps → See all apps**). Open it. Live speed
+works straight away. For per-app data, select **Open Usage Access settings** and turn ByteTelly on.
+If your TV has no such screen, run this instead and reopen the app:
+
+```bash
+adb shell appops set com.yeshandev.bytetelly GET_USAGE_STATS allow
+```
+
+To check that everything works, follow the [TV test checklist](docs/testing-on-tv.md).
+
+### Uninstall
+
+Uninstall it from the TV's app settings, or run:
+
+```bash
+adb uninstall com.yeshandev.bytetelly
+```
+
+## Build from source
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for tests and lint.
 
 ## Documentation
 
@@ -48,6 +106,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, install and the Usage Access a
 - [Live Mode networking engine](docs/networking-engine.md): research and spike plan
 - [Performance](docs/performance.md): targets, method, measurements
 - [Privacy policy and threat model](docs/privacy.md)
+- [TV test checklist](docs/testing-on-tv.md)
 - [Architecture decision records](docs/adr/)
 
 ## License
