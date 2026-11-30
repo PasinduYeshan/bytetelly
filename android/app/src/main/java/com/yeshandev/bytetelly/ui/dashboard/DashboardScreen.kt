@@ -1,0 +1,143 @@
+package com.yeshandev.bytetelly.ui.dashboard
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.tv.material3.ListItem
+import androidx.tv.material3.LocalContentColor
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.OutlinedButton
+import androidx.tv.material3.Text
+import com.yeshandev.bytetelly.AppContainer
+import com.yeshandev.bytetelly.core.Coverage
+import com.yeshandev.bytetelly.core.Owner
+import com.yeshandev.bytetelly.core.Transport
+import com.yeshandev.bytetelly.core.Units
+import com.yeshandev.bytetelly.ui.components.ActivityGraph
+import com.yeshandev.bytetelly.ui.components.AppIcon
+import com.yeshandev.bytetelly.ui.components.ErrorBox
+import com.yeshandev.bytetelly.ui.components.Label
+import com.yeshandev.bytetelly.ui.components.Load
+import com.yeshandev.bytetelly.ui.components.Note
+import com.yeshandev.bytetelly.ui.components.SectionTitle
+import com.yeshandev.bytetelly.ui.components.StatTile
+import com.yeshandev.bytetelly.ui.components.UsageAccessPrompt
+import com.yeshandev.bytetelly.ui.theme.Palette
+
+@Composable
+fun DashboardScreen(
+    c: AppContainer,
+    vm: DashboardViewModel,
+    settingsMissing: Boolean,
+    onOpenUsageSettings: () -> Unit,
+    onOpenOwner: (Owner.App) -> Unit,
+) {
+    val live by vm.live.collectAsStateWithLifecycle()
+    val today by vm.today.collectAsStateWithLifecycle()
+    val transport by vm.transport.collectAsStateWithLifecycle()
+
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        item(key = "stats") {
+            val rate = live.current
+            val liveCaption = if (live.unsupported) "Not available on this device" else "Live · whole device"
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(48.dp)) {
+                StatTile(
+                    "Download",
+                    if (live.unsupported) "—" else rate?.let { Units.bitsPerSecond(it.rxBytesPerSecond) } ?: "…",
+                    liveCaption, Palette.download,
+                )
+                StatTile(
+                    "Upload",
+                    if (live.unsupported) "—" else rate?.let { Units.bitsPerSecond(it.txBytesPerSecond) } ?: "…",
+                    liveCaption, Palette.upload,
+                )
+                val t = today
+                StatTile(
+                    "Today",
+                    if (t is Load.Ready) Units.bytes(t.value.device.total.totalBytes) else "—",
+                    if (t is Load.Ready) coverageCaption(t.value.device.coverage) else "Needs Usage Access",
+                    Palette.textMuted,
+                )
+            }
+        }
+        item(key = "graph") {
+            ActivityGraph(live.history, DashboardViewModel.GRAPH_SECONDS, Modifier.fillMaxWidth().height(140.dp))
+            if (transport == Transport.VPN) {
+                Note("A VPN is active. Device totals may count its traffic twice (tunnel and underlying network).")
+            }
+        }
+        item(key = "apps-title") {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                SectionTitle("Top apps today", Modifier.weight(1f))
+                if (today is Load.Ready) OutlinedButton(onClick = vm::refresh) { Text("Refresh") }
+            }
+        }
+        when (val t = today) {
+            Load.Loading -> item(key = "loading") { Note("Reading Android's network history…") }
+            Load.NeedsAccess -> item(key = "access") {
+                UsageAccessPrompt(c.usageAccess.adbCommand, settingsMissing, onOpenUsageSettings)
+            }
+            is Load.Failed -> item(key = "error") { ErrorBox(t.message, vm::refresh) }
+            is Load.Ready -> {
+                if (t.value.top.isEmpty()) {
+                    item(key = "empty") { Note("Android has not recorded any app traffic today yet. History can lag by up to a few hours.") }
+                }
+                items(t.value.top, key = { "owner-${it.usage.owner}" }) { row ->
+                    OwnerListItem(c, row, onClick = { (row.usage.owner as? Owner.App)?.let(onOpenOwner) })
+                }
+                item(key = "source") {
+                    Note(
+                        "Per-app numbers come from Android's network history. Android records it in time blocks " +
+                            "and saves it periodically, so recent activity can appear late. Live per-app speed needs " +
+                            "Live Mode, which is not in this version.",
+                        Modifier.padding(top = 4.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun OwnerListItem(c: AppContainer, row: OwnerRow, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    ListItem(
+        selected = false,
+        onClick = onClick,
+        modifier = modifier,
+        leadingContent = { AppIcon(c.catalog, row.info) },
+        headlineContent = { Text(row.info.label, maxLines = 1) },
+        supportingContent = {
+            Text(
+                "↓ ${Units.bytes(row.usage.traffic.rxBytes)}   ↑ ${Units.bytes(row.usage.traffic.txBytes)}",
+                color = LocalContentColor.current.copy(alpha = 0.75f),
+            )
+        },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(Units.bytes(row.usage.traffic.totalBytes), style = MaterialTheme.typography.titleMedium)
+                Label(Units.percent(row.usage.share), Modifier.width(64.dp).padding(start = 12.dp), LocalContentColor.current.copy(alpha = 0.75f))
+            }
+        },
+    )
+}
+
+fun coverageCaption(coverage: Coverage): String {
+    val measured = coverage.measured.joinToString(" + ") { it.label }
+    val missing = coverage.unavailable.joinToString(", ") { it.label }
+    return when {
+        measured.isEmpty() -> "No transport readable"
+        missing.isEmpty() -> "$measured · Android history"
+        else -> "$measured only · $missing not exposed"
+    }
+}
