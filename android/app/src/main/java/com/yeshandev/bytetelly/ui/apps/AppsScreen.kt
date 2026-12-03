@@ -114,6 +114,8 @@ fun AppsScreen(
                 val all = rows.fold(Traffic.ZERO) { a, r -> a + r.usage.traffic }
                 // The pane follows the focused row; before any row has focus it shows the first one.
                 val shown = rows.firstOrNull { it.usage.owner == focused } ?: rows.firstOrNull()
+                val shownOwner = shown?.usage?.owner
+                LaunchedEffect(shownOwner) { vm.previewed.value = shownOwner }
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                     Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         val hidden = if (s.value.hiddenSystem > 0) " · ${s.value.hiddenSystem} system hidden" else ""

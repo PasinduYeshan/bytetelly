@@ -81,17 +81,20 @@ class AppsViewModel(private val c: AppContainer) : ViewModel() {
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Load.Loading)
 
-    /** The row the remote is on; the preview pane follows it. */
+    /** The row the remote is on. */
     val focused = MutableStateFlow<Owner?>(null)
+
+    /** The row the preview pane shows: the focused one, or the first row before any has focus. */
+    val previewed = MutableStateFlow<Owner?>(null)
 
     private val weekCache = HashMap<Int, Pair<Long, List<DailyUsage>>>()
 
     /**
-     * The focused app's last [PREVIEW_DAYS] days. Waits for focus to settle, so scrolling through
+     * The previewed app's last [PREVIEW_DAYS] days. Waits for focus to settle, so scrolling through
      * the list does not query Android for every row passed, and keeps results for a few minutes.
      */
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-    val week: StateFlow<Preview> = focused.debounce(PREVIEW_SETTLE_MILLIS).mapLatest { owner ->
+    val week: StateFlow<Preview> = previewed.debounce(PREVIEW_SETTLE_MILLIS).mapLatest { owner ->
         if (owner !is Owner.App) return@mapLatest Preview(owner, null)
         val now = System.currentTimeMillis()
         val cached = weekCache[owner.uid]?.takeIf { now - it.first < PREVIEW_CACHE_MILLIS }?.second
