@@ -39,6 +39,27 @@ object TimeRanges {
         return TimeRange(addDays(startOfDay(now, zone), -(days - 1), zone), now)
     }
 
+    fun startOfMonth(millis: Long, zone: TimeZone): Long =
+        Calendar.getInstance(zone).run {
+            timeInMillis = startOfDay(millis, zone)
+            set(Calendar.DAY_OF_MONTH, 1)
+            timeInMillis
+        }
+
+    /** From the first day of the current calendar month until now. */
+    fun thisMonth(now: Long, zone: TimeZone) = TimeRange(startOfMonth(now, zone), now)
+
+    /** The whole previous calendar month. */
+    fun lastMonth(now: Long, zone: TimeZone): TimeRange {
+        val thisStart = startOfMonth(now, zone)
+        val lastStart = Calendar.getInstance(zone).run {
+            timeInMillis = thisStart
+            add(Calendar.MONTH, -1)
+            timeInMillis
+        }
+        return TimeRange(lastStart, thisStart)
+    }
+
     /** One range per calendar day, oldest first; the last one is today and ends at [now]. */
     fun dailyRanges(days: Int, now: Long, zone: TimeZone): List<TimeRange> {
         require(days >= 1)

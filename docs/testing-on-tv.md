@@ -65,7 +65,8 @@ Per-app totals:
 | Do | Expect |
 |---|---|
 | Move left and right across the tabs | Each tab opens as it gets focus. The focused tab is clearly highlighted |
-| Applications: move through the period, sort and **System** chips and select each | The list reorders only when you select a chip, never by itself |
+| Applications: select each period chip, press **Sort** a few times, toggle **System** | The list changes only when you select a chip, and starts again from the top |
+| Select **90 days**, then open History | Applications covers 90 days; History shows This month, Last month and Last 90 days with a 90-day chart |
 | Scroll to an app far down the list, open it, press Back | You return to the same app, still focused, on the same tab. Same from the Dashboard's top apps |
 | History and Settings: press Down repeatedly | Every block gets a visible outline and the page scrolls to the end |
 | From the far-right **System** chip on Applications, press Up | Focus lands on **Applications**, not the tab above the chip |

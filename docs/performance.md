@@ -40,9 +40,25 @@ measured 2026-12-03 over Wi-Fi.
 | CPU, other tabs or app in background | | 0 |
 | After **Exit** | | No activity left; process cached by Android with 0 CPU; every network callback released |
 
-The release build was measured in its first minutes after install, before Android had compiled it
-ahead of time, so frame times should improve with use. A baseline profile would make the first run
-fast as well; it is the next step if the remaining jank is noticeable.
+### Compilation matters more than code
+
+Same scripted path (`benchmarks/tv-ui-bench.sh`: Dashboard idle, scroll Applications, History,
+Settings), release build, same TV:
+
+| How Android compiled the app | Janky frames | Median / p99 frame | Cold start |
+|---|---|---|---|
+| Not compiled (a sideloaded app before idle maintenance) | 3.3% | 18 / 77 ms | 1143 ms |
+| Profile-guided (`speed-profile`, what Android does by itself later) | 1.2% | 8 / 44 ms | 616 ms |
+| Fully ahead of time (`speed`) | 0.9% | 18 / 36 ms | 816 ms |
+
+Cold-start numbers vary by a few hundred milliseconds between runs. A baseline profile covering all
+of ByteTelly's own classes was also tried: after a fresh install and one idle compile it made no
+measurable difference (1.2% vs 1.4% janky frames), because the profiles Compose ships already cover
+the hot code. It was not kept. Play Store installs are compiled at install time; sideloaders can
+run `adb shell cmd package compile -m speed-profile -f com.yeshandev.bytetelly`.
+
+There is no Rust in the app yet. Passive Mode spends its time drawing the UI, not computing, so a
+native engine would not make it faster; Rust is reserved for Live Mode's packet forwarding.
 
 The emulator result confirms the design: sampling stops when the dashboard is not visible. The
 foreground PSS is mostly the Compose runtime and debug overhead. It must be measured again with a
@@ -61,4 +77,4 @@ release build on TV hardware before it is compared with the 40 MB target, which 
    and loss; a 12-hour soak for memory growth.
 5. Report the median and p95 of at least three runs, with the commands used, in this file.
 
-`benchmarks/` will hold the scripts once Phase 2 starts.
+`benchmarks/tv-ui-bench.sh <adb-serial> <label>` runs the UI benchmark above. Live Mode benchmarks will join it in Phase 2.

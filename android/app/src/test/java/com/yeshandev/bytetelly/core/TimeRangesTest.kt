@@ -44,4 +44,21 @@ class TimeRangesTest {
         days.zipWithNext().forEach { (a, b) -> assertEquals(a.endMillis, b.startMillis) }
         assertEquals(at(2026, 11, 1, 0, ny), days.first().startMillis)
     }
+
+    @Test fun thisMonthStartsOnTheFirst() {
+        val now = at(2026, 12, 3, 15, ny)
+        assertEquals(TimeRange(at(2026, 12, 1, 0, ny), now), TimeRanges.thisMonth(now, ny))
+    }
+
+    @Test fun lastMonthIsTheWholePreviousMonthAcrossAYearBoundary() {
+        val now = at(2027, 1, 15, 9, ny)
+        assertEquals(TimeRange(at(2026, 12, 1, 0, ny), at(2027, 1, 1, 0, ny)), TimeRanges.lastMonth(now, ny))
+    }
+
+    @Test fun ninetyDaysCoversAndroidsRetention() {
+        val now = at(2026, 12, 3, 15, ny)
+        val days = TimeRanges.dailyRanges(90, now, ny)
+        assertEquals(90, days.size)
+        assertEquals(at(2026, 9, 5, 0, ny), days.first().startMillis)
+    }
 }

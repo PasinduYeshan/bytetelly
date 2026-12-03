@@ -26,9 +26,11 @@ class HistoryViewModel(private val c: AppContainer) : ViewModel() {
             "Today" to TimeRanges.today(now, zone),
             "Yesterday" to TimeRanges.yesterday(now, zone),
             "Last 7 days" to TimeRanges.lastDays(7, now, zone),
-            "Last 30 days" to TimeRanges.lastDays(30, now, zone),
+            "This month" to TimeRanges.thisMonth(now, zone),
+            "Last month" to TimeRanges.lastMonth(now, zone),
+            "Last 90 days" to TimeRanges.lastDays(90, now, zone),
         ).map { (label, range) -> label to c.monitor.deviceUsage(range) }
-        HistoryUi(periods, c.monitor.dailyDeviceUsage(30, now, zone))
+        HistoryUi(periods, c.monitor.dailyDeviceUsage(90, now, zone))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Load.Loading)
 
     fun refresh() {

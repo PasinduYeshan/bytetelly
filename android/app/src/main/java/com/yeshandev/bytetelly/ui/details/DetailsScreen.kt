@@ -59,10 +59,11 @@ fun DetailsScreen(c: AppContainer, vm: DetailsViewModel, settingsMissing: Boolea
             is Load.Ready -> {
                 val ui = s.value
                 item(key = "totals") {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(48.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(40.dp)) {
                         PeriodTile("Today", ui.today)
-                        PeriodTile("7 days", ui.week)
-                        PeriodTile("30 days", ui.month)
+                        PeriodTile("This month", ui.thisMonth)
+                        PeriodTile("30 days", ui.days30)
+                        PeriodTile("90 days", ui.days90)
                     }
                 }
                 item(key = "chart") {
@@ -81,7 +82,7 @@ fun DetailsScreen(c: AppContainer, vm: DetailsViewModel, settingsMissing: Boolea
                     FocusableBlock(Modifier.fillMaxWidth()) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Note(
-                                "Last recorded activity: " + if (last == null) "none in 30 days"
+                                "Last recorded activity: " + if (last == null) "none in 90 days"
                                 else "${DateUtils.getRelativeTimeSpanString(last)} (Android records 2-hour blocks, so this is approximate)",
                             )
                             Note("Source: ${coverageCaption(ui.series.coverage)}. Days are assigned by the start of each Android time block.")

@@ -65,6 +65,7 @@ fun HistoryScreen(c: AppContainer, vm: HistoryViewModel, settingsMissing: Boolea
                         "Source: ${coverageCaption(s.value.daily.coverage)}. All figures on this page come from Android's " +
                             "network history, not live measurement. Android does not expose per-app or device history " +
                             "for Ethernet through its public API, so Ethernet traffic is missing here. " +
+                            "Android keeps about 90 days of history, so older days are not available. " +
                             "Billing cycles and custom ranges arrive with quotas.",
                     )
                 }

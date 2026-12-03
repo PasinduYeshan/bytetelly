@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yeshandev.bytetelly.AppContainer
 import com.yeshandev.bytetelly.core.Coverage
+import com.yeshandev.bytetelly.core.TimeRange
 import com.yeshandev.bytetelly.core.TimeRanges
 import com.yeshandev.bytetelly.ui.components.Load
 import com.yeshandev.bytetelly.ui.dashboard.OwnerRow
@@ -18,9 +19,29 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import java.util.TimeZone
 
-enum class Period(val label: String, val days: Int) { TODAY("Today", 1), WEEK("7 days", 7), MONTH("30 days", 30) }
+enum class Period(val label: String) {
+    TODAY("Today"),
+    WEEK("7 days"),
+    THIS_MONTH("This month"),
+    DAYS_30("30 days"),
+    DAYS_90("90 days"),
+    ;
 
-enum class Sort(val label: String) { TOTAL("Most data"), DOWNLOAD("Download"), UPLOAD("Upload"), NAME("Name") }
+    fun range(now: Long, zone: TimeZone): TimeRange = when (this) {
+        TODAY -> TimeRanges.today(now, zone)
+        WEEK -> TimeRanges.lastDays(7, now, zone)
+        THIS_MONTH -> TimeRanges.thisMonth(now, zone)
+        DAYS_30 -> TimeRanges.lastDays(30, now, zone)
+        // Android keeps per-app history for about 90 days.
+        DAYS_90 -> TimeRanges.lastDays(90, now, zone)
+    }
+}
+
+enum class Sort(val label: String) {
+    TOTAL("Most data"), DOWNLOAD("Download"), UPLOAD("Upload"), NAME("Name");
+
+    fun next(): Sort = entries[(ordinal + 1) % entries.size]
+}
 
 data class AppsUi(val rows: List<OwnerRow>, val coverage: Coverage, val hiddenSystem: Int)
 
@@ -34,7 +55,7 @@ class AppsViewModel(private val c: AppContainer) : ViewModel() {
     @OptIn(ExperimentalCoroutinesApi::class)
     private val loaded = period.flatMapLatest { p ->
         historyLoader(c.usageAccess, manual) {
-            val range = TimeRanges.lastDays(p.days, System.currentTimeMillis(), TimeZone.getDefault())
+            val range = p.range(System.currentTimeMillis(), TimeZone.getDefault())
             val report = c.monitor.ownerUsage(range)
             report.owners.map { OwnerRow(it, c.catalog.describe(it.owner)) } to report.coverage
         }

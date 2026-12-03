@@ -6,23 +6,18 @@ ByteTelly is an open-source, privacy-first network usage monitor for Android TV 
 shows how much data each app uses and how fast the TV is downloading right now. It runs entirely on
 the device with no accounts, ads, analytics or servers.
 
-| Dashboard | Applications | App details |
-|---|---|---|
-| ![Dashboard](docs/screenshots/dashboard-emulator.png) | ![Applications](docs/screenshots/applications-emulator.png) | ![Details](docs/screenshots/details-emulator.png) |
-
-<sub>Screenshots from an emulator; TV-hardware screenshots will replace them.</sub>
+![ByteTelly dashboard on a TCL Google TV](docs/screenshots/dashboard.png)
 
 ## Status
 
-**Phase 1: Passive Mode MVP.** Builds and passes unit tests and lint. Verified on an Android 14 emulator;
-not yet tested on TV hardware.
+**Phase 1: Passive Mode MVP.** Builds and passes unit tests and lint. Tested on a TCL Google TV (Android 14).
 
 What works:
 
 - Live download and upload speed for the whole device, with a 60-second activity graph.
-- Per-app data use for today, 7 days and 30 days, sortable and filterable, with icons.
-- App details with daily usage for 30 days.
-- History: today, yesterday, 7 and 30 days, and a daily chart.
+- Per-app data use for today, 7 days, this month, 30 days and 90 days (as far back as Android keeps it), sortable and filterable, with icons.
+- App details with daily usage for 90 days.
+- History: today, yesterday, 7 days, this month, last month and 90 days, with a daily chart.
 - Usage Access onboarding, including an adb fallback for TVs without the settings screen.
 - Full D-pad navigation with focus that survives data refreshes.
 
@@ -89,6 +84,13 @@ If your TV has no such screen, run this instead and reopen the app:
 
 ```bash
 adb shell appops set com.yeshandev.bytetelly GET_USAGE_STATS allow
+```
+
+Optional: Android compiles a sideloaded app during its first idle maintenance, so ByteTelly can feel
+slower for the first day. To compile it straight away:
+
+```bash
+adb shell cmd package compile -m speed-profile -f com.yeshandev.bytetelly
 ```
 
 To check that everything works, follow the [TV test checklist](docs/testing-on-tv.md).

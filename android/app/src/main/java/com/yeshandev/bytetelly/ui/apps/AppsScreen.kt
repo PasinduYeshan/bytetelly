@@ -12,7 +12,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -49,6 +51,16 @@ fun AppsScreen(
     val sort by vm.sort.collectAsStateWithLifecycle()
     val showSystem by vm.showSystem.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+    // A new period, sort or filter shows a different list: start it from the top. Skipped on first
+    // composition so returning to the tab keeps the scroll position.
+    var lastFilters by remember { mutableStateOf(Triple(period, sort, showSystem)) }
+    LaunchedEffect(period, sort, showSystem) {
+        val filters = Triple(period, sort, showSystem)
+        if (filters != lastFilters) {
+            lastFilters = filters
+            listState.scrollToItem(0)
+        }
+    }
 
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -56,9 +68,8 @@ fun AppsScreen(
                 FilterChip(selected = p == period, onClick = { vm.period.value = p }) { Text(p.label) }
             }
             Spacer(Modifier.width(24.dp))
-            Sort.entries.forEach { s ->
-                FilterChip(selected = s == sort, onClick = { vm.sort.value = s }) { Text(s.label) }
-            }
+            // One chip that cycles keeps the row short enough for a TV with five periods.
+            FilterChip(selected = true, onClick = { vm.sort.value = sort.next() }) { Text("Sort: ${sort.label}") }
             Spacer(Modifier.width(24.dp))
             FilterChip(selected = showSystem, onClick = { vm.showSystem.value = !showSystem }) { Text("System") }
         }
