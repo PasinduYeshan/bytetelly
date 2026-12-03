@@ -4,18 +4,24 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yeshandev.bytetelly.AppContainer
 import com.yeshandev.bytetelly.core.Coverage
+import com.yeshandev.bytetelly.core.DailyUsage
+import com.yeshandev.bytetelly.core.Owner
 import com.yeshandev.bytetelly.core.TimeRange
 import com.yeshandev.bytetelly.core.TimeRanges
 import com.yeshandev.bytetelly.ui.components.Load
 import com.yeshandev.bytetelly.ui.dashboard.OwnerRow
 import com.yeshandev.bytetelly.ui.historyLoader
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import java.util.TimeZone
 
@@ -75,8 +81,42 @@ class AppsViewModel(private val c: AppContainer) : ViewModel() {
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Load.Loading)
 
+    /** The row the remote is on; the preview pane follows it. */
+    val focused = MutableStateFlow<Owner?>(null)
+
+    private val weekCache = HashMap<Int, Pair<Long, List<DailyUsage>>>()
+
+    /**
+     * The focused app's last [PREVIEW_DAYS] days. Waits for focus to settle, so scrolling through
+     * the list does not query Android for every row passed, and keeps results for a few minutes.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+    val week: StateFlow<Preview> = focused.debounce(PREVIEW_SETTLE_MILLIS).mapLatest { owner ->
+        if (owner !is Owner.App) return@mapLatest Preview(owner, null)
+        val now = System.currentTimeMillis()
+        val cached = weekCache[owner.uid]?.takeIf { now - it.first < PREVIEW_CACHE_MILLIS }?.second
+        val days = cached ?: try {
+            c.monitor.dailyOwnerUsage(owner, PREVIEW_DAYS, now, TimeZone.getDefault()).days
+                .also { weekCache[owner.uid] = now to it }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null // The pane shows totals without the chart.
+        }
+        Preview(owner, days)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Preview(null, null))
+
     fun refresh() {
+        weekCache.clear()
         manual.tryEmit(Unit)
+    }
+
+    data class Preview(val owner: Owner?, val days: List<DailyUsage>?)
+
+    companion object {
+        const val PREVIEW_DAYS = 7
+        private const val PREVIEW_SETTLE_MILLIS = 300L
+        private const val PREVIEW_CACHE_MILLIS = 5 * 60_000L
     }
 }
 

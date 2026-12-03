@@ -1,6 +1,9 @@
 package com.yeshandev.bytetelly.ui.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,10 +16,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.ListItem
@@ -40,6 +45,7 @@ import com.yeshandev.bytetelly.ui.components.SectionTitle
 import com.yeshandev.bytetelly.ui.components.StatTile
 import com.yeshandev.bytetelly.ui.components.UsageAccessPrompt
 import com.yeshandev.bytetelly.ui.theme.Palette
+import kotlinx.coroutines.launch
 
 @Composable
 fun DashboardScreen(
@@ -57,51 +63,58 @@ fun DashboardScreen(
 
     val listState = rememberLazyListState()
     val restore = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+    // The live tiles and graph cannot take focus. They share one list item with the Refresh button,
+    // and when the button gets focus the whole item is brought into view, not just the button.
+    val header = remember { BringIntoViewRequester() }
+    val showHeaderOnFocus = Modifier.onFocusChanged {
+        if (it.hasFocus) scope.launch { header.bringIntoView() }
+    }
 
     // Return focus to the opened row once, after App details closes.
     val t0 = today
     if (restoreFocusTo != null && t0 !is Load.Loading) {
         LaunchedEffect(restoreFocusTo) {
             val index = (t0 as? Load.Ready)?.value?.top?.indexOfFirst { it.usage.owner == restoreFocusTo } ?: -1
-            // Rows follow the stats, graph and title items.
-            onRestored(index >= 0 && focusItem(listState, index + 3, restore))
+            // Rows follow the header item.
+            onRestored(index >= 0 && focusItem(listState, index + 1, restore))
         }
     }
 
     LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        item(key = "stats") {
-            val rate = live.current
-            val liveCaption = if (live.unsupported) "Not available on this device" else "Live · whole device"
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(48.dp)) {
-                StatTile(
-                    "Download",
-                    if (live.unsupported) "—" else rate?.let { Units.bitsPerSecond(it.rxBytesPerSecond) } ?: "…",
-                    liveCaption, Palette.download,
-                )
-                StatTile(
-                    "Upload",
-                    if (live.unsupported) "—" else rate?.let { Units.bitsPerSecond(it.txBytesPerSecond) } ?: "…",
-                    liveCaption, Palette.upload,
-                )
-                val t = today
-                StatTile(
-                    "Today",
-                    if (t is Load.Ready) Units.bytes(t.value.device.total.totalBytes) else "—",
-                    if (t is Load.Ready) coverageCaption(t.value.device.coverage) else "Needs Usage Access",
-                    Palette.textMuted,
-                )
-            }
-        }
-        item(key = "graph") {
-            ActivityGraph(live.history, DashboardViewModel.GRAPH_SECONDS, Modifier.fillMaxWidth().height(140.dp))
-            if (transport == Transport.VPN) {
-                Note("A VPN is active. Device totals may count its traffic twice (tunnel and underlying network).")
-            }
-        }
-        item(key = "apps-title") {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                SectionTitle("Top apps today", Modifier.weight(1f))
-                if (today is Load.Ready) OutlinedButton(onClick = vm::refresh) { Text("Refresh") }
+        item(key = "header") {
+            Column(Modifier.bringIntoViewRequester(header), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                val rate = live.current
+                val liveCaption = if (live.unsupported) "Not available on this device" else "Live · whole device"
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(48.dp)) {
+                    StatTile(
+                        "Download",
+                        if (live.unsupported) "—" else rate?.let { Units.bitsPerSecond(it.rxBytesPerSecond) } ?: "…",
+                        liveCaption, Palette.download,
+                    )
+                    StatTile(
+                        "Upload",
+                        if (live.unsupported) "—" else rate?.let { Units.bitsPerSecond(it.txBytesPerSecond) } ?: "…",
+                        liveCaption, Palette.upload,
+                    )
+                    val t = today
+                    StatTile(
+                        "Today",
+                        if (t is Load.Ready) Units.bytes(t.value.device.total.totalBytes) else "—",
+                        if (t is Load.Ready) coverageCaption(t.value.device.coverage) else "Needs Usage Access",
+                        Palette.textMuted,
+                    )
+                }
+                Column {
+                    ActivityGraph(live.history, DashboardViewModel.GRAPH_SECONDS, Modifier.fillMaxWidth().height(140.dp))
+                    if (transport == Transport.VPN) {
+                        Note("A VPN is active. Device totals may count its traffic twice (tunnel and underlying network).")
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    SectionTitle("Top apps today", Modifier.weight(1f))
+                    if (today is Load.Ready) OutlinedButton(onClick = vm::refresh, modifier = showHeaderOnFocus) { Text("Refresh") }
+                }
             }
         }
         when (val t = today) {

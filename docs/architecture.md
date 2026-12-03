@@ -82,7 +82,7 @@ would cost more than it saves. The reasons for a single module are in [ADR 0002]
 | Phase | Deliverable | Status |
 |---|---|---|
 | 0 | Research, architecture, ADRs, threat model | Done (this folder) |
-| 1 | Passive MVP: dashboard, apps, details, history, settings, Usage Access onboarding | Done; tested on an emulator, not yet on TV hardware |
+| 1 | Passive MVP: dashboard, apps, details, history, settings, Usage Access onboarding | Done; tested on an emulator and a TCL Google TV (Android 14) |
 | 2 | Rust forwarding proof of concept behind a developer flag; benchmarks | Not started |
 | 3 | Live per-app speed, sessions, Room persistence, foreground service, mode switching | Not started |
 | 4 | Quotas, billing cycle, overlay, retention, start on boot | Not started |

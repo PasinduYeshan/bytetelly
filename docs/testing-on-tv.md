@@ -65,11 +65,14 @@ Per-app totals:
 | Do | Expect |
 |---|---|
 | Move left and right across the tabs | Each tab opens as it gets focus. The focused tab is clearly highlighted |
-| Applications: select each period chip, press **Sort** a few times, toggle **System** | The list changes only when you select a chip, and starts again from the top |
-| Select **90 days**, then open History | Applications covers 90 days; History shows This month, Last month and Last 90 days with a 90-day chart |
+| Applications: select each period chip, press **Sort** a few times, toggle **System apps** | The list changes only when you select a chip, and starts again from the top |
+| Applications: move down the list | The panel on the right follows the focused row: total, download/upload split, share, and a 7-day chart for apps. Android system and Removed apps say they have no daily breakdown |
+| Select **90 days**, then open History | Applications covers 90 days. History fits on one screen: Recent (Today, Yesterday, Last 7 days, Last 30 days), Calendar months (This month, Last month), and a 90-day chart split into month bands, each with its total, daily average and a dashed average line. This month's total matches its band's total |
 | Scroll to an app far down the list, open it, press Back | You return to the same app, still focused, on the same tab. Same from the Dashboard's top apps |
-| History and Settings: press Down repeatedly | Every block gets a visible outline and the page scrolls to the end |
-| From the far-right **System** chip on Applications, press Up | Focus lands on **Applications**, not the tab above the chip |
+| History: press Down repeatedly | Every block gets a visible outline and the page scrolls to the end |
+| Dashboard: scroll down the app list, then press Up until you reach **Refresh** | Download, Upload and the activity graph are back in view above it |
+| Settings: move down the section list | The right side shows each section as it gets focus. On **Usage Access**, Right moves to **Manage** and Left comes back; on other sections Right does nothing |
+| From the far-right **System apps** chip on Applications, press Up | Focus lands on **Applications**, not the tab above the chip |
 | Scroll down any screen, press Back | Focus moves to the open tab in the top bar |
 | Press Back again | **Exit ByteTelly?** appears with Exit focused. Back closes the prompt; Exit closes the app |
 
