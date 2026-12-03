@@ -18,8 +18,24 @@ android {
         versionName = "0.1.0"
     }
 
+    // Release signing comes only from the environment (the release workflow sets it from repository
+    // secrets), so no key or password is ever in the repository. Without it, the release APK is
+    // built unsigned, as in normal CI builds.
+    val releaseKeystore = System.getenv("BYTETELLY_KEYSTORE")
+    signingConfigs {
+        if (!releaseKeystore.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("BYTETELLY_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("BYTETELLY_KEY_ALIAS")
+                keyPassword = System.getenv("BYTETELLY_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
