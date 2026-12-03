@@ -4,7 +4,7 @@
 [![Latest release](https://img.shields.io/github/v/release/PasinduYeshan/bytetelly)](https://github.com/PasinduYeshan/bytetelly/releases/latest)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-**Know every byte your TV uses.**
+**Know every byte your TV uses.** Website: [bytetelly.yeshandev.com](https://bytetelly.yeshandev.com)
 
 ByteTelly is a free, open-source **network usage monitor for Android TV and Google TV**. See how much
 internet data each app uses (Netflix, YouTube, Prime Video and the rest), watch your TV's live download and

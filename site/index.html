@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ByteTelly: data usage monitor for Android TV and Google TV</title>
+<meta name="description" content="Free, open-source app that shows how much data each app uses on your Android TV or Google TV. Live download and upload speed, per-app usage and 90 days of history. No internet permission.">
+<link rel="canonical" href="https://bytetelly.yeshandev.com/">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0e14" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ByteTelly">
+<meta property="og:title" content="ByteTelly: know every byte your TV uses">
+<meta property="og:description" content="Per-app data usage, live speed and 90 days of history for Android TV and Google TV. Free, open source, nothing leaves the TV.">
+<meta property="og:url" content="https://bytetelly.yeshandev.com/">
+<meta property="og:image" content="https://bytetelly.yeshandev.com/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="ByteTelly dashboard on a TV showing live speed and the top apps">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>
+  /* Apply a saved theme before the page paints, so there is no flash. */
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ByteTelly",
+  "description": "Data usage monitor for Android TV and Google TV: live speed, per-app usage and 90 days of history.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Android TV 7.0 or newer",
+  "softwareVersion": "0.1.0",
+  "downloadUrl": "https://github.com/PasinduYeshan/bytetelly/releases/latest/download/ByteTelly.apk",
+  "url": "https://bytetelly.yeshandev.com/",
+  "image": "https://bytetelly.yeshandev.com/img/og.jpg",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "Yeshan", "url": "https://yeshandev.com" }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap site-head">
+  <a class="brand" href="#top" aria-label="ByteTelly, back to top">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect class="screen" x="2" y="5" width="24" height="16" rx="3" fill="none" stroke-width="2"/><path class="screen" d="M9 25h10" stroke-width="2" stroke-linecap="round"/><path class="line" d="M7 16l4-4 3 3 6-6" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    ByteTelly
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a href="#faq">FAQ</a>
+    <a class="pill" href="https://github.com/PasinduYeshan/bytetelly">GitHub</a>
+    <button class="theme-btn" type="button" id="theme-btn" aria-label="Switch to dark theme">
+      <svg class="sun" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 1.5v2.2M10 16.3v2.2M1.5 10h2.2M16.3 10h2.2M4 4l1.5 1.5M14.5 14.5L16 16M4 16l1.5-1.5M14.5 5.5L16 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg class="moon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.3A7 7 0 0 1 7.7 3.5a7 7 0 1 0 8.8 8.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main">
+  <section id="top" class="wrap hero">
+    <p class="eyebrow">Free · open source · Android TV &amp; Google TV</p>
+    <h1>Know every byte your&nbsp;TV&nbsp;uses.</h1>
+    <p class="lede">See how much data Netflix, YouTube and every other app use, watch live download and upload speed, and look back over 90 days. Everything stays on the TV.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/PasinduYeshan/bytetelly/releases/latest/download/ByteTelly.apk">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v10M4.5 7.5L9 12l4.5-4.5M3 15.5h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download the APK
+      </a>
+      <a class="btn ghost" href="https://github.com/PasinduYeshan/bytetelly">View the source</a>
+    </div>
+    <p class="meta">About 1 MB · Android TV 7.0 or newer · <a href="https://github.com/PasinduYeshan/bytetelly/releases">Release notes</a></p>
+  </section>
+
+  <section class="wrap tv" aria-label="Dashboard">
+    <div class="tv-screen">
+      <img src="img/dashboard.webp" width="1600" height="900" fetchpriority="high" alt="ByteTelly dashboard on a TV: live download and upload speed, today's total, and Netflix and Apple TV as the top apps">
+    </div>
+    <div class="tv-stand" aria-hidden="true"></div>
+  </section>
+
+  <section id="features" class="wrap features">
+    <div class="row">
+      <div class="copy">
+        <p class="eyebrow down">Per-app usage</p>
+        <h2>Find the app eating your data.</h2>
+        <p>Today, 7 days, this month, 30 or 90 days. Sort by total, download or upload. Move down the list and a panel shows each app&rsquo;s split and its last 7 days.</p>
+      </div>
+      <div class="shot">
+        <img src="img/applications.webp" width="1600" height="900" loading="lazy" alt="Applications screen: Netflix, Apple TV, Crunchyroll and YouTube by data used today, with a 7-day chart for Netflix">
+      </div>
+    </div>
+
+    <div class="row flip">
+      <div class="shot">
+        <img src="img/history.webp" width="1600" height="900" loading="lazy" alt="History screen: totals for today, yesterday, 7 and 30 days and two months, with a 90-day chart split by month">
+      </div>
+      <div class="copy">
+        <p class="eyebrow up">90-day history</p>
+        <h2>See the month before the bill does.</h2>
+        <p>Today, yesterday, the last 7 and 30 days, this month and last month. A daily chart split by month shows each month&rsquo;s total and daily average.</p>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Live speed</h3>
+        <p>Download and upload for the whole TV, every second, with a 60-second graph.</p>
+      </div>
+      <div class="card">
+        <h3>Made for the remote</h3>
+        <p>Every screen works with the D-pad, and Back always takes you somewhere sensible.</p>
+      </div>
+      <div class="card">
+        <h3>Light on the TV</h3>
+        <p>About 2&ndash;3% of one CPU core on the dashboard, and nothing once you leave it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="privacy-h">
+    <div class="wrap">
+      <div class="copy">
+        <h2 id="privacy-h">Private by design, not by promise.</h2>
+        <p>ByteTelly has no internet permission, so it cannot send anything anywhere. It sees byte counts, never what you watch.</p>
+      </div>
+      <ul class="checks">
+        <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>No internet permission</li>
+        <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>No account, no ads</li>
+        <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>No tracking</li>
+        <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>No root, no VPN</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="install" class="wrap install">
+    <h2>Install in two minutes.</h2>
+    <p class="muted">ByteTelly is not on Google Play yet. Pick one way.</p>
+    <div class="ways">
+      <div class="way">
+        <p class="eyebrow ok">Easiest</p>
+        <h3>On the TV, with Downloader</h3>
+        <ol>
+          <li>Install <strong>Downloader</strong> from Google Play.</li>
+          <li>Allow it to install unknown apps when it asks.</li>
+          <li>Enter this address, then select Install:</li>
+        </ol>
+        <code class="code">github.com/PasinduYeshan/bytetelly/releases/latest/download/ByteTelly.apk</code>
+      </div>
+      <div class="way">
+        <p class="eyebrow">From a computer</p>
+        <h3>With adb</h3>
+        <p>Turn on network debugging on the TV, then:</p>
+        <code class="code">adb connect &lt;tv-ip&gt;:5555
+adb install -r ByteTelly.apk</code>
+        <p><a href="https://github.com/PasinduYeshan/bytetelly#install-on-android-tv-or-google-tv">Full steps in the README</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="wrap faq">
+    <h2>Questions</h2>
+    <details open>
+      <summary>Does it need root or a VPN?</summary>
+      <p>No. It reads the statistics Android already keeps for every app.</p>
+    </details>
+    <details>
+      <summary>Why is Ethernet missing from per-app numbers?</summary>
+      <p>Android&rsquo;s public API reports Wi-Fi and mobile data per app, not Ethernet. Live speed still works on Ethernet.</p>
+    </details>
+    <details>
+      <summary>Why ask for Usage Access?</summary>
+      <p>Android only shares per-app network history with apps that have it. Without it, live speed still works.</p>
+    </details>
+    <details>
+      <summary>Which TVs does it work on?</summary>
+      <p>Android TV and Google TV on Android 7.0 or newer. Tested on a TCL Google TV with Android 14.</p>
+    </details>
+    <details>
+      <summary>Is it really free?</summary>
+      <p>Yes. Apache 2.0, no ads, no paid tier.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>ByteTelly · Apache 2.0 · <a href="https://github.com/PasinduYeshan/bytetelly/blob/main/docs/privacy.md">Privacy policy</a></span>
+    <span>Made by <a href="https://yeshandev.com">Yeshan</a></span>
+  </div>
+</footer>
+
+<script>
+  /* Theme button: flips between light and dark and remembers the choice. */
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById("theme-btn");
+    var media = window.matchMedia("(prefers-color-scheme: dark)");
+    function current() { return root.dataset.theme || (media.matches ? "dark" : "light"); }
+    function label() {
+      btn.setAttribute("aria-label", current() === "dark" ? "Switch to light theme" : "Switch to dark theme");
+    }
+    btn.addEventListener("click", function () {
+      var next = current() === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      label();
+    });
+    media.addEventListener("change", label);
+    label();
+  })();
+</script>
+</body>
+</html>
