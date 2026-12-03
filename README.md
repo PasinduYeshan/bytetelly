@@ -39,6 +39,12 @@ ByteTelly is not on Google Play yet, so you install it from a computer with `adb
 or newer, the [Android platform tools](https://developer.android.com/tools/releases/platform-tools)
 (`adb`) on your computer, and the TV and computer on the same network.
 
+If you installed Android Studio, `adb` is already on your computer but may not be on your PATH. On macOS:
+
+```bash
+echo 'export PATH="$HOME/Library/Android/sdk/platform-tools:$PATH"' >> ~/.zshrc && source ~/.zshrc
+```
+
 ### 1. Get the APK
 
 Either build it:
@@ -66,7 +72,7 @@ Or download the `bytetelly-debug` artifact from the latest successful run on the
 adb connect 192.168.1.50:5555
 ```
 
-Use your TV's IP address. The first time, the TV asks **Allow USB debugging?**: choose **Always allow
+Use your TV's IP address. "Connection refused" means debugging is not turned on yet. The first time, the TV asks **Allow USB debugging?**: choose **Always allow
 from this computer**, then run the command again. If your TV uses **Wireless debugging** with a pairing
 code instead, run `adb pair <ip>:<pairing port>` with the code shown on the TV, then `adb connect`
 to the address shown on that screen.

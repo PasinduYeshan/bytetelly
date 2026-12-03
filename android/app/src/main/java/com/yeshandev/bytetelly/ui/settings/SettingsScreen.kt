@@ -28,8 +28,7 @@ fun SettingsScreen(c: AppContainer, settingsMissing: Boolean, onOpenUsageSetting
             Section("Monitoring mode") {
                 Text("● Passive monitoring (active)", color = Palette.ok)
                 Note("Uses Android's own statistics. No VPN, no traffic interception, nothing runs in the background.")
-                Text("○ Live monitoring — not available in this version", color = Palette.textMuted)
-                Note("Live per-app speed will use a local VPN. It ships only once forwarding is proven stable.")
+                Text("○ Live monitoring (coming later)", color = Palette.textMuted)
             }
         }
         item(key = "access") {

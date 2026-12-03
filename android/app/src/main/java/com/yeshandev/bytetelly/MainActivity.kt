@@ -12,7 +12,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { ByteTellyTheme { ByteTellyRoot(container) } }
+        setContent { ByteTellyTheme { ByteTellyRoot(container, onExit = ::finish) } }
     }
 
     override fun onResume() {

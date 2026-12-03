@@ -8,10 +8,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.ListItem
@@ -27,6 +32,7 @@ import com.yeshandev.bytetelly.core.Units
 import com.yeshandev.bytetelly.ui.components.ActivityGraph
 import com.yeshandev.bytetelly.ui.components.AppIcon
 import com.yeshandev.bytetelly.ui.components.ErrorBox
+import com.yeshandev.bytetelly.ui.components.focusItem
 import com.yeshandev.bytetelly.ui.components.Label
 import com.yeshandev.bytetelly.ui.components.Load
 import com.yeshandev.bytetelly.ui.components.Note
@@ -41,13 +47,28 @@ fun DashboardScreen(
     vm: DashboardViewModel,
     settingsMissing: Boolean,
     onOpenUsageSettings: () -> Unit,
+    restoreFocusTo: Owner?,
+    onRestored: (found: Boolean) -> Unit,
     onOpenOwner: (Owner.App) -> Unit,
 ) {
     val live by vm.live.collectAsStateWithLifecycle()
     val today by vm.today.collectAsStateWithLifecycle()
     val transport by vm.transport.collectAsStateWithLifecycle()
 
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    val listState = rememberLazyListState()
+    val restore = remember { FocusRequester() }
+
+    // Return focus to the opened row once, after App details closes.
+    val t0 = today
+    if (restoreFocusTo != null && t0 !is Load.Loading) {
+        LaunchedEffect(restoreFocusTo) {
+            val index = (t0 as? Load.Ready)?.value?.top?.indexOfFirst { it.usage.owner == restoreFocusTo } ?: -1
+            // Rows follow the stats, graph and title items.
+            onRestored(index >= 0 && focusItem(listState, index + 3, restore))
+        }
+    }
+
+    LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(20.dp)) {
         item(key = "stats") {
             val rate = live.current
             val liveCaption = if (live.unsupported) "Not available on this device" else "Live · whole device"
@@ -94,7 +115,8 @@ fun DashboardScreen(
                     item(key = "empty") { Note("Android has not recorded any app traffic today yet. History can lag by up to a few hours.") }
                 }
                 items(t.value.top, key = { "owner-${it.usage.owner}" }) { row ->
-                    OwnerListItem(c, row, onClick = { (row.usage.owner as? Owner.App)?.let(onOpenOwner) })
+                    val m = if (row.usage.owner == restoreFocusTo) Modifier.focusRequester(restore) else Modifier
+                    OwnerListItem(c, row, onClick = { (row.usage.owner as? Owner.App)?.let(onOpenOwner) }, modifier = m)
                 }
                 item(key = "source") {
                     Note(

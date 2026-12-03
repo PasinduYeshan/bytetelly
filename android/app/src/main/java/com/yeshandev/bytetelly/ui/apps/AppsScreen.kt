@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
+import com.yeshandev.bytetelly.ui.components.focusItem
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.FilterChip
@@ -40,6 +41,7 @@ fun AppsScreen(
     settingsMissing: Boolean,
     onOpenUsageSettings: () -> Unit,
     restoreFocusTo: Owner?,
+    onRestored: (found: Boolean) -> Unit,
     onOpenOwner: (Owner.App) -> Unit,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -75,11 +77,10 @@ fun AppsScreen(
                         OwnerListItem(c, row, onClick = { (row.usage.owner as? Owner.App)?.let(onOpenOwner) }, modifier = m)
                     }
                 }
-                LaunchedEffect(restoreFocusTo, s.value.rows.isNotEmpty()) {
-                    val index = s.value.rows.indexOfFirst { it.usage.owner == restoreFocusTo }
-                    if (index >= 0) {
-                        listState.scrollToItem(index)
-                        runCatching { restore.requestFocus() }
+                if (restoreFocusTo != null) {
+                    LaunchedEffect(restoreFocusTo) {
+                        val index = s.value.rows.indexOfFirst { it.usage.owner == restoreFocusTo }
+                        onRestored(index >= 0 && focusItem(listState, index, restore))
                     }
                 }
             }

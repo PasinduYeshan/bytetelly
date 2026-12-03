@@ -20,6 +20,12 @@ different sources together.
   history for Ethernet traffic**. ByteTelly still tries Ethernet and, when Android refuses, shows
   "Ethernet not exposed" instead of a misleading total. Live Mode is the only way to attribute
   Ethernet traffic to apps.
+- **Retention.** Android, not ByteTelly, decides how long history lasts. AOSP defaults: per-app
+  history in 2-hour buckets kept for 90 days; device history in 1-hour buckets kept for 90 days;
+  stats saved about every 30 minutes. Manufacturers can change these through the global settings
+  `netstats_uid_delete_age`, `netstats_uid_bucket_duration` and `netstats_dev_delete_age`; the test TCL
+  TV leaves all of them at the defaults. ByteTelly shows up to 30 days today. Clearing data in Android
+  or a factory reset deletes this history.
 - **Per-app live speed is not possible in Passive Mode.** Since Android 7, `TrafficStats.getUidRxBytes`
   returns `UNSUPPORTED` for other apps. ByteTelly does not estimate per-app speed from history.
 - **History is bucketed.** Per-UID history uses 2-hour buckets (kept for 90 days); device history uses

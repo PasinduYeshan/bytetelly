@@ -66,10 +66,15 @@ would cost more than it saves. The reasons for a single module are in [ADR 0002]
 
 ## Focus and D-pad
 
-- Top tabs (`TabRow`) select on focus, which is the TV convention. Focus starts on the first tab.
+- Top tabs (`TabRow`) select on focus, which is the TV convention. Focus starts on the open tab.
+- Moving up into the tab bar always lands on the open tab (`focusProperties { onEnter }`). Without
+  this, focus search picks the nearest title, and because tabs select on focus, the screen would switch.
+- **Back** in a screen moves focus to the tab bar. **Back** on the tab bar asks "Exit ByteTelly?". Exit
+  finishes the activity, which cancels all ViewModel work and unregisters the network callback.
+- After App details, focus returns once to the row that was opened. If that row is gone, it goes to
+  the tab bar. Screens never take focus on their own, so moving across tabs never jumps into a list.
 - Lists use stable keys (`owner-<uid>`), so refreshing data does not move focus. The order changes only
   when the data or the user's sort choice changes.
-- Returning from App details puts focus back on the row that was opened.
 - Information panels are focusable so the D-pad can scroll long pages.
 
 ## Phase plan

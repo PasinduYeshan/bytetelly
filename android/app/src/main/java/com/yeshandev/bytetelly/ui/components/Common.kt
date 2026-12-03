@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,9 +21,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -158,4 +161,14 @@ fun ErrorBox(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier
         Note(message)
         OutlinedButton(onClick = onRetry) { Text("Try again") }
     }
+}
+
+/**
+ * Scrolls [index] into view, waits for it to be laid out, then focuses it.
+ * Returns false if the item could not take focus, so the caller can fall back to the tab bar.
+ */
+suspend fun focusItem(state: LazyListState, index: Int, requester: FocusRequester): Boolean {
+    state.scrollToItem(index)
+    withFrameNanos { }
+    return runCatching { requester.requestFocus() }.isSuccess
 }

@@ -26,7 +26,25 @@ baseline. They are not results.
 | CPU, dashboard visible (1 Hz sampling and graph) | 2–3% of one core | `top -d 5` |
 | CPU, app in background | 0 (process CPU time unchanged over 15 s) | `top -d 5` |
 
-The background result confirms the design: sampling stops when the dashboard is not visible. The
+### Android TV hardware
+
+TCL Smart TV Pro (Google TV, Android 14 / API 34, 4-core 32-bit ARM, 2.4 GB RAM, 960×540 dp),
+measured 2026-12-03 over Wi-Fi.
+
+| Measurement | Debug build | Release build |
+|---|---|---|
+| Janky frames (`dumpsys gfxinfo`, about a minute of navigating every screen) | 42% | 12% |
+| Frame time median / p90 / p99 | 34 / 125 / 750 ms | 10 / 32 / 150 ms |
+| PSS, app in foreground | 105 MB | 75–79 MB (27 MB of it is graphics buffers) |
+| CPU, Dashboard visible | | 2–3% of one core (the TV has four) |
+| CPU, other tabs or app in background | | 0 |
+| After **Exit** | | No activity left; process cached by Android with 0 CPU; every network callback released |
+
+The release build was measured in its first minutes after install, before Android had compiled it
+ahead of time, so frame times should improve with use. A baseline profile would make the first run
+fast as well; it is the next step if the remaining jank is noticeable.
+
+The emulator result confirms the design: sampling stops when the dashboard is not visible. The
 foreground PSS is mostly the Compose runtime and debug overhead. It must be measured again with a
 release build on TV hardware before it is compared with the 40 MB target, which is a background
 (Live Mode service) target anyway.
