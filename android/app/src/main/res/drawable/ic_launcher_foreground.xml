@@ -4,26 +4,37 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Screen -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#E6EDF3"
-        android:strokeWidth="4"
-        android:strokeLineJoin="round"
-        android:pathData="M30,36 L78,36 Q82,36 82,40 L82,66 Q82,70 78,70 L30,70 Q26,70 26,66 L26,40 Q26,36 30,36 Z" />
-    <!-- Stand -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#E6EDF3"
-        android:strokeWidth="4"
-        android:strokeLineCap="round"
-        android:pathData="M44,78 L64,78" />
-    <!-- Activity line -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#4FC3F7"
-        android:strokeWidth="4"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M33,60 L42,60 L47,48 L54,63 L60,44 L66,56 L75,56" />
+    <!-- Launchers show the middle 72 units and often cut them to a circle, so the
+         artwork is scaled to stay inside the 66-unit safe zone (bounds about 30-78)
+         and moved up so the screen and stand sit centred on 54,54. Strokes are 5 so
+         they still draw 4 units wide after the scale. -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.8"
+        android:scaleY="0.8"
+        android:translateY="-2.4">
+        <!-- Screen -->
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#E6EDF3"
+            android:strokeWidth="5"
+            android:strokeLineJoin="round"
+            android:pathData="M30,36 L78,36 Q82,36 82,40 L82,66 Q82,70 78,70 L30,70 Q26,70 26,66 L26,40 Q26,36 30,36 Z" />
+        <!-- Stand -->
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#E6EDF3"
+            android:strokeWidth="5"
+            android:strokeLineCap="round"
+            android:pathData="M44,78 L64,78" />
+        <!-- Activity line -->
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#4FC3F7"
+            android:strokeWidth="5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M33,60 L42,60 L47,48 L54,63 L60,44 L66,56 L75,56" />
+    </group>
 </vector>
