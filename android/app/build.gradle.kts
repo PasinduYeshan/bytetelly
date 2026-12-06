@@ -14,8 +14,8 @@ android {
         // Live Mode (VpnService + getConnectionOwnerUid) will be gated to API 29 at runtime.
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
     }
 
     // Release signing comes only from the environment (the release workflow sets it from repository
